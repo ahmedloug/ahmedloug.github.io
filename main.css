@@ -664,4 +664,31 @@ body.dark-mode .navbar {
   background: var(--bg);
 }
 
+/* Readable link blue on the dark background (GitHub dark palette) */
+body.dark-mode {
+  --theme-color: #58a6ff;
+  --theme-hover: #79b8ff;
+}
+
+/* Hard-coded light-mode colours that need a dark counterpart */
+body.dark-mode .project-description { color: #c9d1d9; }
+body.dark-mode .project-card:hover { border-color: #484f58; }
+
+body.dark-mode .badge-github {
+  color: #c9d1d9;
+  border-color: #6e7681;
+}
+body.dark-mode .badge-github:hover {
+  background: #f0f0f0;
+  color: #0d1117;
+  border-color: #f0f0f0;
+}
+body.dark-mode .badge-report:hover { color: #0d1117; }
+
+body.dark-mode .post-content tr.row-ours td { background: rgba(88, 166, 255, 0.10); }
+
+@media (max-width: 700px) {
+  body.dark-mode .navbar-nav { background: var(--bg-secondary); }
+}
+
 
