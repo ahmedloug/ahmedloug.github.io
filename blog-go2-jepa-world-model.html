@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <!-- PNG fallback: robot emoji from Twemoji (github.com/jdecked/twemoji), CC-BY 4.0 -->
   <link rel="alternate icon" type="image/png" href="images/favicon-robot.png">
-  <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="main.css?v=20261202">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 </head>
 
@@ -119,33 +119,33 @@
           Lab construction-site environment). Small sample, so read them as trends, not as a paper result.
         </p>
 
-        <p><strong>Table 1: comparison with baselines</strong></p>
+        <p class="post-table-caption">Table 1: comparison with baselines</p>
         <div class="post-table-wrap">
           <table>
             <thead>
-              <tr><th>Method</th><th>Input at decision time</th><th>Success</th></tr>
+              <tr><th>Method</th><th>Input at decision time</th><th class="num">Success</th></tr>
             </thead>
             <tbody>
-              <tr><td>Go-to-goal (naive)</td><td>pose + goal</td><td>2/20</td></tr>
-              <tr><td>Reactive vision (same encoder, no world model)</td><td>camera</td><td>3/20</td></tr>
-              <tr><td>Constant-velocity MPC (privileged)</td><td>ground-truth obstacle positions</td><td>6/20</td></tr>
-              <tr><td><strong>World-model planner (ours, final)</strong></td><td><strong>camera only</strong></td><td><strong>12/20</strong></td></tr>
+              <tr><td>Go-to-goal (naive)</td><td>pose + goal</td><td class="num">2/20</td></tr>
+              <tr><td>Reactive vision (same encoder, no world model)</td><td>camera</td><td class="num">3/20</td></tr>
+              <tr><td>Constant-velocity MPC (privileged)</td><td>ground-truth obstacle positions</td><td class="num">6/20</td></tr>
+              <tr class="row-ours"><td><strong>World-model planner (ours, final)</strong></td><td><strong>camera only</strong></td><td class="num"><strong>12/20</strong></td></tr>
             </tbody>
           </table>
         </div>
 
-        <p><strong>Table 2: how the planner evolved</strong></p>
+        <p class="post-table-caption">Table 2: how the planner evolved</p>
         <div class="post-table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Version</th><th>Success</th><th>Machine coll.</th><th>Prop coll.</th><th>Falls</th><th>Stuck</th><th>Steps walking backward</th>
+                <th>Version</th><th class="num">Success</th><th class="num">Machine coll.</th><th class="num">Prop coll.</th><th class="num">Falls</th><th class="num">Stuck</th><th class="num">Steps walking backward</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>Safety filter v2, first risk probe</td><td>8</td><td>3</td><td>4</td><td>2</td><td>3</td><td>8.2 %</td></tr>
-              <tr><td>Safety filter v2, risk probe with props + pits</td><td>8</td><td>2</td><td>1</td><td>4</td><td>5</td><td>12.1 %</td></tr>
-              <tr><td><strong>Final planner (v4)</strong></td><td><strong>12</strong></td><td><strong>1</strong></td><td><strong>2</strong></td><td><strong>1</strong></td><td><strong>3</strong></td><td><strong>0 %</strong></td></tr>
+              <tr><td>Safety filter v2, first risk probe</td><td class="num">8</td><td class="num">3</td><td class="num">4</td><td class="num">2</td><td class="num">3</td><td class="num">8.2 %</td></tr>
+              <tr><td>Safety filter v2, risk probe with props + pits</td><td class="num">8</td><td class="num">2</td><td class="num">1</td><td class="num">4</td><td class="num">5</td><td class="num">12.1 %</td></tr>
+              <tr class="row-ours"><td><strong>Final planner (v4)</strong></td><td class="num"><strong>12</strong></td><td class="num"><strong>1</strong></td><td class="num"><strong>2</strong></td><td class="num"><strong>1</strong></td><td class="num"><strong>3</strong></td><td class="num"><strong>0 %</strong></td></tr>
             </tbody>
           </table>
         </div>

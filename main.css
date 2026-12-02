@@ -470,6 +470,7 @@ a:hover {
    ========================================================================== */
 .post-article {
   max-width: 740px;
+  margin: 0 auto;
 }
 
 .post-header {
@@ -537,27 +538,46 @@ a:hover {
   margin-top: 0.5rem;
 }
 
+.post-table-caption {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 1.8rem 0 0.6rem;
+}
 .post-table-wrap {
   overflow-x: auto;
-  margin-bottom: 1.2rem;
+  margin-bottom: 1.4rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
 }
 .post-content table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.88rem;
-  line-height: 1.5;
+  font-size: 0.87rem;
+  line-height: 1.45;
 }
 .post-content th,
 .post-content td {
-  padding: 0.45rem 0.6rem;
+  padding: 0.6rem 0.9rem;
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
   border-bottom: 1px solid var(--border);
 }
 .post-content th {
+  font-size: 0.78rem;
   font-weight: 600;
-  border-bottom-width: 2px;
+  color: var(--text-muted);
+  background: var(--bg);
 }
+.post-content tbody tr:last-child td { border-bottom: none; }
+.post-content th.num,
+.post-content td.num {
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.post-content tr.row-ours td { background: rgba(3, 102, 214, 0.07); }
 
 /* ==========================================================================
    Footer
