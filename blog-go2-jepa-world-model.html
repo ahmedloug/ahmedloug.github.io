@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can a frozen JEPA world model help a robot dog navigate a construction site? — Ahmed Loughzali</title>
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+  <!-- PNG fallback: robot emoji from Twemoji (github.com/jdecked/twemoji), CC-BY 4.0 -->
+  <link rel="alternate icon" type="image/png" href="images/favicon-robot.png">
+  <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+
+<body>
+
+  <!-- ===== Navbar ===== -->
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">Ahmed Loughzali</a>
+    <div class="navbar-controls">
+      <button class="navbar-toggle" aria-label="Toggle navigation" onclick="document.querySelector('.navbar-nav').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" onclick="toggleDarkMode()">
+        <i class="fas fa-moon"></i>
+      </button>
+    </div>
+    <ul class="navbar-nav">
+      <li><a href="index.html">About</a></li>
+      <li><a href="portfolio.html" class="active">Projects</a></li>
+      <li><a href="publications.html">Publications</a></li>
+      <li><a href="images/Resume.pdf" target="_blank">CV</a></li>
+    </ul>
+  </nav>
+
+  <!-- ===== Main content ===== -->
+  <main class="page-content">
+    <article class="post-article">
+
+      <header class="post-header">
+        <h1 class="post-title">Can a frozen JEPA world model help a robot dog navigate a construction site?</h1>
+        <p class="post-subtitle">
+          We trained a small action-conditioned predictor on top of frozen V-JEPA 2.1 and used it to let a
+          Unitree Go2 imagine the future before every move.
+        </p>
+        <div class="post-meta">December 2026</div>
+      </header>
+
+      <div class="post-content">
+
+        <figure>
+          <video autoplay muted loop playsinline controls preload="metadata"
+                 width="1280" height="940"
+                 poster="images/go2_jepa_wm_x_poster.jpg"
+                 aria-label="Side-by-side runs: naive go-to-goal controller (top) and world-model planner (bottom)">
+            <source src="images/go2_jepa_wm_x.mp4" type="video/mp4">
+          </video>
+          <figcaption>
+            <em>Top: go-to-goal controller, walks straight into the dozer. Bottom: our world-model planner sees the
+            collision coming and goes around.</em>
+          </figcaption>
+        </figure>
+
+        <h3>The idea</h3>
+        <p>
+          Construction sites are full of things that move or that you really don't want to bump into: excavators,
+          haul trucks, dozers, pits, stockpiles. Instead of building a map or detecting objects, we asked a simpler
+          question: if the robot could imagine what its camera will see over the next few seconds for each possible
+          move, could it just pick a move that doesn't end badly?
+        </p>
+
+        <h3>How it works</h3>
+        <figure>
+          <img src="images/wm_overview_2stages.png" width="3600" height="1630" loading="lazy"
+               alt="Two-stage overview: training an action-conditioned predictor on frozen V-JEPA 2.1 features, then planning by imagining candidate commands in latent space.">
+        </figure>
+
+        <p>
+          <strong>Stage I: learn to imagine.</strong> The front camera is encoded with a frozen V-JEPA 2.1 ViT-L.
+          On top of these features we train a small transformer (6 blocks, AdaLN conditioning on the velocity
+          command) that predicts future latents at 5 Hz over a 3 s horizon. A lightweight probe reads collision risk
+          directly from the (real or imagined) latents. Nothing is decoded back to pixels.
+        </p>
+        <p>
+          <strong>Stage II: plan by imagining.</strong> Every 0.2 s, the robot rolls out a handful of candidate
+          velocity commands (go to goal, slow down, arcs left/right, turn in place, wait) 3 s ahead in latent space,
+          scores each imagined future with the risk probe, and keeps the safest one that still makes progress toward
+          the goal. A standard RL locomotion policy turns the chosen velocity command into joint targets.
+        </p>
+
+        <h3>What was hard</h3>
+        <ul>
+          <li>
+            <strong>The model thought stopping was dangerous.</strong> In the training data the robot almost never
+            stopped next to a hazard, so "wait" was out of distribution and the model imagined bad things. Fix:
+            counterfactual branches. We saved simulator states near hazards and replayed each one with 7 different
+            actions for 3 s, so the model sees what <em>would</em> have happened.
+          </li>
+          <li>
+            <strong>Sampling-based MPC (MPPI) saturated.</strong> Near obstacles every sample looked equally risky
+            and the optimizer had nothing to work with. A simpler predictive safety filter on top of a go-to-goal
+            controller worked much better.
+          </li>
+          <li>
+            <strong>Over-caution.</strong> Once the risk probe also learned about props and pits, the planner got
+            scared of everything: it oscillated forward/backward, walked backward into trouble, and fell. The final
+            version never walks backward, commits to one side when detouring, uses hysteresis to decide when to stop
+            avoiding, and smooths its commands.
+          </li>
+          <li>
+            <strong>What's left:</strong> right next to a big machine every option can look risky, and the robot
+            ends up pivoting and waiting. A 3 s horizon is also too short for fast head-on situations.
+          </li>
+        </ul>
+
+        <h3>Results</h3>
+        <p>
+          All numbers are closed-loop runs on a <strong>private benchmark</strong> (20 fixed episodes in our Isaac
+          Lab construction-site environment). Small sample, so read them as trends, not as a paper result.
+        </p>
+
+        <p><strong>Table 1: comparison with baselines</strong></p>
+        <div class="post-table-wrap">
+          <table>
+            <thead>
+              <tr><th>Method</th><th>Input at decision time</th><th>Success</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Go-to-goal (naive)</td><td>pose + goal</td><td>2/20</td></tr>
+              <tr><td>Reactive vision (same encoder, no world model)</td><td>camera</td><td>3/20</td></tr>
+              <tr><td>Constant-velocity MPC (privileged)</td><td>ground-truth obstacle positions</td><td>6/20</td></tr>
+              <tr><td><strong>World-model planner (ours, final)</strong></td><td><strong>camera only</strong></td><td><strong>12/20</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p><strong>Table 2: how the planner evolved</strong></p>
+        <div class="post-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Version</th><th>Success</th><th>Machine coll.</th><th>Prop coll.</th><th>Falls</th><th>Stuck</th><th>Steps walking backward</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Safety filter v2, first risk probe</td><td>8</td><td>3</td><td>4</td><td>2</td><td>3</td><td>8.2 %</td></tr>
+              <tr><td>Safety filter v2, risk probe with props + pits</td><td>8</td><td>2</td><td>1</td><td>4</td><td>5</td><td>12.1 %</td></tr>
+              <tr><td><strong>Final planner (v4)</strong></td><td><strong>12</strong></td><td><strong>1</strong></td><td><strong>2</strong></td><td><strong>1</strong></td><td><strong>3</strong></td><td><strong>0 %</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          The main takeaway: with only the onboard camera and a frozen video encoder, the planner beats an MPC that
+          is handed the exact obstacle positions.
+        </p>
+
+        <h3>What's next</h3>
+        <p>
+          Retraining the world model and risk probe with expert demonstrations (detours and waits), longer horizons,
+          and harder scenarios with moving machines. Code coming soon.
+        </p>
+
+      </div>
+    </article>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    &copy; 2026 Ahmed Loughzali &mdash;
+    Inspired by <a href="https://github.com/TristanLecourtois/TristanLecourtois.github.io" target="_blank" rel="noopener">source repo</a> & <a href="https://github.com/alshedivat/al-folio" target="_blank" rel="noopener">al-folio</a>
+    &mdash; Site last updated 2026-12-02
+  </footer>
+
+  <!-- Dark Mode Toggle Script -->
+  <script>
+    (function() {
+      const themeToggle = document.getElementById('themeToggle');
+      const prefersDark = localStorage.getItem('theme') === 'dark';
+
+      if (prefersDark) {
+        document.body.classList.add('dark-mode');
+        if (themeToggle) themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+      }
+
+      window.toggleDarkMode = function() {
+        const isDark = document.body.classList.toggle('dark-mode');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        const themeToggle = document.getElementById('themeToggle');
+        if (themeToggle) {
+          themeToggle.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        }
+      };
+    })();
+  </script>
+
+</body>
+</html>

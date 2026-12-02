@@ -409,6 +409,20 @@ a:hover {
   line-height: 1.6;
 }
 
+/* Not-yet-available link (e.g. code coming soon): same shape, muted, not clickable */
+.badge-soon {
+  color: var(--text-muted);
+  border-color: var(--border);
+  cursor: default;
+}
+
+.project-tags {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-family: 'Roboto Mono', monospace;
+  margin-top: 0.6rem;
+}
+
 .project-card.has-thumb {
   display: flex;
   gap: 1.4rem;
@@ -499,6 +513,51 @@ a:hover {
 }
 .post-content ul li { margin-bottom: 0.5rem; }
 .post-content a { color: var(--theme-color); }
+
+.post-subtitle {
+  font-size: 1.02rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-bottom: 0.5rem;
+}
+
+.post-content figure { margin: 1.5rem 0 1.8rem; }
+.post-content figure img,
+.post-content figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.post-content figcaption {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-top: 0.5rem;
+}
+
+.post-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 1.2rem;
+}
+.post-content table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.post-content th,
+.post-content td {
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+.post-content th {
+  font-weight: 600;
+  border-bottom-width: 2px;
+}
 
 /* ==========================================================================
    Footer
